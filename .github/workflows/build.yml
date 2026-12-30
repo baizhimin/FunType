@@ -29,9 +29,10 @@ jobs:
           - platform: linux
             os: ubuntu-24.04
             arch: amd64
+          # macOS arm64 托管机池容易排队，Intel 机池更稳定；产物为 x86_64，可在 Apple Silicon 上经 Rosetta 2 运行
           - platform: macos
-            os: macos-latest
-            arch: arm64
+            os: macos-15-intel
+            arch: amd64
 
     steps:
       - name: Checkout
