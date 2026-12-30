@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=趣打字
+Comment=趣打字：指法、拼音、中文输入进阶训练
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/FunType %u
+Terminal=false
+Type=Application
+Icon=FunType
+Categories=Utility;
+StartupWMClass=FunType
+
+ 

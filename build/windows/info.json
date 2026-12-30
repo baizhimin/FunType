@@ -1,0 +1,15 @@
+{
+	"fixed": {
+		"file_version": "1.0.0"
+	},
+	"info": {
+		"0000": {
+			"ProductVersion": "1.0.0",
+			"CompanyName": "baizhimin",
+			"FileDescription": "趣打字：指法、拼音、中文输入进阶训练",
+			"LegalCopyright": "(c) 2026, baizhimin",
+			"ProductName": "趣打字",
+			"Comments": "打字进阶训练"
+		}
+	}
+}

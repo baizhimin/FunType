@@ -1,0 +1,25 @@
+.task
+bin
+frontend/dist
+frontend/node_modules
+build/linux/appimage/build
+build/windows/nsis/MicrosoftEdgeWebview2Setup.exe
+# Mobile generated (per-machine; overlays hold absolute paths)
+build/ios/xcode/overlay.json
+build/ios/xcode/gen/
+build/android/overlay.json
+build/android/gen/
+# 端到端测试
+tests/node_modules
+tests/shots
+
+# 内容构建工具依赖
+tools/node_modules
+
+# 根目录本地构建产物
+/FunType.exe
+/typing-coach.exe
+
+# 图标工具依赖与提取产物
+tools/icon-design/node_modules
+tools/icon-design/exe-icons

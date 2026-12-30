@@ -1,0 +1,138 @@
+name: Build and Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  GO_VERSION: '1.25'
+  NODE_VERSION: '22'
+  # 与 go.mod 中的 wails v3 版本保持一致
+  WAILS_VERSION: 'v3.0.0-alpha2.106'
+
+jobs:
+  build:
+    name: Build (${{ matrix.platform }} / ${{ matrix.arch }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows
+            os: windows-latest
+            arch: amd64
+          - platform: linux
+            os: ubuntu-24.04
+            arch: amd64
+          - platform: macos
+            os: macos-14
+            arch: arm64
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Linux build dependencies (GTK4 + WebKitGTK 6.0)
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libgtk-4-dev libwebkitgtk-6.0-dev
+
+      - name: Install Wails CLI
+        shell: bash
+        run: |
+          go install github.com/wailsapp/wails/v3/cmd/wails3@${WAILS_VERSION}
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Go unit tests
+        if: matrix.platform == 'linux'
+        run: go test ./internal/...
+
+      - name: Build application
+        shell: bash
+        run: wails3 build
+
+      - name: Package (Windows)
+        if: matrix.platform == 'windows'
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp bin/FunType.exe "dist/FunType-windows-${ARCH}.exe"
+        env:
+          ARCH: ${{ matrix.arch }}
+
+      - name: Package (Linux)
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          mkdir -p dist
+          chmod +x bin/FunType
+          tar -czf "dist/FunType-linux-${ARCH}.tar.gz" -C bin FunType
+        env:
+          ARCH: ${{ matrix.arch }}
+
+      - name: Package (macOS)
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          mkdir -p dist "bin/FunType.app/Contents/MacOS" "bin/FunType.app/Contents/Resources"
+          cp build/darwin/icons.icns "bin/FunType.app/Contents/Resources/"
+          cp bin/FunType "bin/FunType.app/Contents/MacOS/FunType"
+          cp build/darwin/Info.plist "bin/FunType.app/Contents/Info.plist"
+          chmod +x "bin/FunType.app/Contents/MacOS/FunType"
+          # 未配置开发者证书时做 ad-hoc 签名，避免本机直接提示「应用已损坏」
+          codesign --force --deep --sign - "bin/FunType.app"
+          ditto -c -k --keepParent "bin/FunType.app" "dist/FunType-macos-${ARCH}.zip"
+        env:
+          ARCH: ${{ matrix.arch }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FunType-${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    name: Create GitHub Release
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -lh dist
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+          fail_on_unmatched_files: true
