@@ -30,7 +30,7 @@ jobs:
             os: ubuntu-24.04
             arch: amd64
           - platform: macos
-            os: macos-14
+            os: macos-latest
             arch: arm64
 
     steps:
@@ -97,6 +97,12 @@ jobs:
         if: matrix.platform == 'macos'
         shell: bash
         run: |
+          # 按 runner 实际 CPU 架构命名产物（macos-latest 目前是 arm64，标注以实际为准）
+          case "$(uname -m)" in
+            arm64) ARCH=arm64 ;;
+            *) ARCH=amd64 ;;
+          esac
+          echo "macOS runner arch: $ARCH"
           mkdir -p dist "bin/FunType.app/Contents/MacOS" "bin/FunType.app/Contents/Resources"
           cp build/darwin/icons.icns "bin/FunType.app/Contents/Resources/"
           cp bin/FunType "bin/FunType.app/Contents/MacOS/FunType"
@@ -105,8 +111,6 @@ jobs:
           # 未配置开发者证书时做 ad-hoc 签名，避免本机直接提示「应用已损坏」
           codesign --force --deep --sign - "bin/FunType.app"
           ditto -c -k --keepParent "bin/FunType.app" "dist/FunType-macos-${ARCH}.zip"
-        env:
-          ARCH: ${{ matrix.arch }}
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4
