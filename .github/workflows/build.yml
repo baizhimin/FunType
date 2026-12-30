@@ -29,10 +29,13 @@ jobs:
           - platform: linux
             os: ubuntu-24.04
             arch: amd64
-          # macOS arm64 托管机池容易排队，Intel 机池更稳定；产物为 x86_64，可在 Apple Silicon 上经 Rosetta 2 运行
+          # macOS 两个原生包：Intel (x86_64) 用 macos-15-intel，Apple Silicon (arm64) 用 macos-15
           - platform: macos
             os: macos-15-intel
             arch: amd64
+          - platform: macos
+            os: macos-15
+            arch: arm64
 
     steps:
       - name: Checkout
@@ -98,7 +101,7 @@ jobs:
         if: matrix.platform == 'macos'
         shell: bash
         run: |
-          # 按 runner 实际 CPU 架构命名产物（macos-latest 目前是 arm64，标注以实际为准）
+          # 按 runner 实际 CPU 架构命名产物（amd64 / arm64）
           case "$(uname -m)" in
             arm64) ARCH=arm64 ;;
             *) ARCH=amd64 ;;

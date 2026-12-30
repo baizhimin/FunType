@@ -37,9 +37,10 @@ GitHub Releases 提供三平台预编译产物：<https://github.com/baizhimin/F
 | --- | --- | --- |
 | Windows | `FunType-windows-amd64.exe` | 双击即可运行 |
 | Linux | `FunType-linux-amd64.tar.gz` | 需要 GTK4 + WebKitGTK 6.0（Ubuntu 24.04+ / Debian 13+） |
-| macOS | `FunType-macos-amd64.zip` | x86_64，解压后打开 `FunType.app`（未公证，首次需右键打开；Apple Silicon 经 Rosetta 2 运行） |
+| macOS（Intel） | `FunType-macos-amd64.zip` | x86_64，解压后打开 `FunType.app`（未公证，首次需右键打开；Apple Silicon 也可经 Rosetta 2 运行） |
+| macOS（Apple Silicon） | `FunType-macos-arm64.zip` | arm64，M 系列芯片原生运行，解压后打开 `FunType.app`（未公证，首次需右键打开） |
 
-发布流程由 GitHub Actions 自动完成（`.github/workflows/build.yml`）：三平台并行构建，推送 `v*` 标签后自动汇总产物并创建 Release；也可以在 Actions 页面手动触发仅构建。
+发布流程由 GitHub Actions 自动完成（`.github/workflows/build.yml`）：Windows、Linux 与 macOS（Intel / Apple Silicon）并行构建，推送 `v*` 标签后自动汇总产物并创建 Release；也可以在 Actions 页面手动触发仅构建。
 
 ```bash
 git tag v1.0.0
